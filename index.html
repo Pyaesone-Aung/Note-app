@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+      } catch {}
+    </script>
+    <meta name="theme-color" content="#0f172a">
+    <title>Haki — My Programming Notes</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Mobile Header Bar -->
+        <div class="mobile-topbar">
+            <button type="button" id="menu-toggle" class="icon-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <span class="mobile-brand">Haki.</span>
+            <span id="mobile-network-badge" class="network-badge" aria-live="polite">Online</span>
+        </div>
+
+        <!-- Sidebar Backdrop for Mobile -->
+        <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar" aria-label="Notes navigation">
+            <div class="sidebar-top">
+                <div class="brand-row">
+                    <div class="brand-logo">
+                        <span class="brand-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="16 18 22 12 16 6"></polyline>
+                                <polyline points="8 6 2 12 8 18"></polyline>
+                            </svg>
+                        </span>
+                        <h2>DevNotes.</h2>
+                    </div>
+                    <span id="network-badge" class="network-badge" aria-live="polite">Online</span>
+                </div>
+
+                <button type="button" id="btn-sidebar-new-note" class="btn-sidebar-primary">
+                    <span aria-hidden="true">+</span> New Note
+                </button>
+            </div>
+
+            <nav id="sidebar-nav" aria-label="Custom note headers">
+                <button type="button" id="nav-dashboard" class="nav-link active">
+                    <svg class="nav-home-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+
+                <div id="headers-nav-list" class="headers-nav-list"></div>
+            </nav>
+
+            <!-- Shared Header Actions Popover Menu -->
+            <div id="header-actions-menu" popover="auto" class="header-actions-popover">
+                <div focusgroup="menu nomemory" aria-label="Header actions" class="popover-menu-list">
+                    <button type="button" id="menu-add-note" class="popover-menu-item">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                        </svg>
+                        <span>Add Note</span>
+                    </button>
+                    <button type="button" id="menu-edit-header" class="popover-menu-item">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        <span>Edit Header</span>
+                    </button>
+                    <hr aria-hidden="true" class="popover-menu-sep">
+                    <button type="button" id="menu-delete-header" class="popover-menu-item danger">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                            <path d="M10 11v6M14 11v6"/>
+                        </svg>
+                        <span>Delete Header</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-footer">
+                    <button type="button" id="btn-export" class="sidebar-action-btn" title="Export notes backup">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Export Backup</span>
+                    </button>
+                    <button type="button" id="btn-import" class="sidebar-action-btn" title="Import notes backup">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Import Backup</span>
+                    </button>
+                    <input type="file" id="import-file-input" accept="application/json" hidden>
+                </div>
+                <p class="sidebar-copyright">© 2026 Haki. | EMU</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <!-- Top Search & Theme Bar -->
+            <header class="main-topbar">
+                <search class="search-box">
+                    <label for="search-input" class="sr-only">Search your notes</label>
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        type="search"
+                        id="search-input"
+                        placeholder="Search your notes..."
+                        autocomplete="off"
+                    >
+                </search>
+
+                <div class="topbar-right">
+                    <span id="role-badge" class="role-badge is-admin" hidden>Admin</span>
+                    <button type="button" id="btn-logout-admin" class="btn-role-action" hidden>Logout</button>
+                    <a id="btn-switch-acc" href="./admin.html" class="btn-role-action">Switch Role</a>
+                    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+                        <span class="theme-opt theme-opt-light" aria-hidden="true">☀️</span>
+                        <span class="theme-opt theme-opt-dark" aria-hidden="true">🌙</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="avatar-menu-trigger"
+                        class="avatar-badge"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                        aria-label="Account menu"
+                        commandfor="avatar-menu"
+                        command="toggle-popover"
+                    >DN</button>
+                    <div id="avatar-menu" popover="auto" class="avatar-popover">
+                        <div focusgroup="menu nomemory" aria-labelledby="avatar-menu-trigger" class="popover-menu-list">
+                            <a id="menu-switch-admin" href="./admin.html" class="popover-menu-item">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                                <span>Switch to Admin</span>
+                            </a>
+                            <button type="button" id="menu-switch-user" class="popover-menu-item" hidden>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                                <span>Switch to User</span>
+                            </button>
+                            <hr id="avatar-menu-sep" aria-hidden="true" class="popover-menu-sep" hidden>
+                            <button type="button" id="menu-logout-admin" class="popover-menu-item danger" hidden>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                    <polyline points="16 17 21 12 16 7"/>
+                                    <line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view-section">
+                <!-- Hero Banner -->
+                <div class="hero-banner">
+                    <div class="hero-text">
+                        <h1>My Programming Notes</h1>
+                        <p>Organize your programming knowledge.</p>
+                    </div>
+                    <div class="hero-illustration" aria-hidden="true">
+                        <svg width="165" height="96" viewBox="0 0 180 106" fill="none">
+                            <!-- Books stack -->
+                            <rect x="122" y="74" width="50" height="12" rx="3" fill="#f97316"/>
+                            <rect x="126" y="61" width="46" height="12" rx="3" fill="#38bdf8"/>
+                            <rect x="120" y="48" width="52" height="12" rx="3" fill="#a855f7"/>
+                            <!-- Laptop base -->
+                            <path d="M12 88h104l8 10H4l8-10z" fill="#cbd5e1"/>
+                            <!-- Laptop screen -->
+                            <rect x="20" y="12" width="88" height="72" rx="7" fill="#0f172a" stroke="#93c5fd" stroke-width="2.5"/>
+                            <!-- Code icon on screen -->
+                            <path d="M53 40l-11 9 11 9M75 40l11 9-11 9M67 36l-6 26" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Search Results (hidden when search is empty) -->
+                <section id="search-results-section" class="search-results" hidden aria-label="Search results">
+                    <h2>Search Results</h2>
+                    <div id="search-results-grid" class="categories"></div>
+                </section>
+
+                <!-- Categories / Custom Headers -->
+                <section id="categories-section" aria-label="Note headers">
+                    <div id="categories-grid" class="categories"></div>
+                </section>
+
+                <!-- Quick Tips Banner -->
+                <div id="quick-tips" class="quick-tips">
+                    <div class="quick-tips-content">
+                        <span class="quick-tips-icon" aria-hidden="true">💡</span>
+                        <p id="quick-tips-text"><strong>Quick Tips:</strong> Use the sidebar to navigate between topics, or search for specific notes.</p>
+                    </div>
+                    <button type="button" id="btn-dismiss-tips" class="quick-tips-close" aria-label="Dismiss quick tips">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Note Editor View -->
+            <section id="editor-view" class="view-section" hidden>
+                <div class="editor-topbar">
+                    <div class="editor-breadcrumb">
+                        <button type="button" id="btn-back-dashboard" class="btn-ghost">
+                            ← Dashboard
+                        </button>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <span id="editor-header-badge" class="header-badge"></span>
+                    </div>
+                    <div class="editor-actions">
+                        <span id="save-status" class="save-status" role="status">Saved offline</span>
+                        <button type="button" id="btn-delete-note" class="btn-danger-outline">
+                            Delete Note
+                        </button>
+                    </div>
+                </div>
+
+                <div class="editor-title-wrap">
+                    <label for="note-title-input" class="sr-only">Note title</label>
+                    <input
+                        type="text"
+                        id="note-title-input"
+                        class="note-title-input"
+                        placeholder="Untitled Note..."
+                    >
+                </div>
+
+                <!-- Rich Text & Custom Style Toolbar -->
+                <div
+                    id="style-toolbar"
+                    class="style-toolbar"
+                    role="toolbar"
+                    focusgroup="toolbar wrap"
+                    aria-label="Custom text styling"
+                >
+                    <div role="group" aria-label="Text formatting" class="toolbar-group">
+                        <button type="button" class="tb-btn" data-cmd="bold" aria-pressed="false" aria-label="Bold" title="Bold">
+                            <strong>B</strong>
+                        </button>
+                        <button type="button" class="tb-btn" data-cmd="italic" aria-pressed="false" aria-label="Italic" title="Italic">
+                            <em>I</em>
+                        </button>
+                        <button type="button" class="tb-btn" data-cmd="underline" aria-pressed="false" aria-label="Underline" title="Underline">
+                            <u>U</u>
+                        </button>
+                        <button type="button" class="tb-btn" data-cmd="strikeThrough" aria-pressed="false" aria-label="Strikethrough" title="Strikethrough">
+                            <s>S</s>
+                        </button>
+                    </div>
+
+                    <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+                    <div role="group" aria-label="Block type" class="toolbar-group">
+                        <select id="tb-block-format" class="tb-select" aria-label="Text block style" title="Heading or Paragraph">
+                            <option value="p">Normal</option>
+                            <option value="h1">Heading 1</option>
+                            <option value="h2">Heading 2</option>
+                            <option value="h3">Heading 3</option>
+                            <option value="blockquote">Quote</option>
+                        </select>
+                        <select id="tb-font-size" class="tb-select" aria-label="Font size" title="Font Size">
+                            <option value="">Size: Default</option>
+                            <option value="fs-sm">Small</option>
+                            <option value="fs-md">Medium</option>
+                            <option value="fs-lg">Large</option>
+                            <option value="fs-xl">Extra Large</option>
+                        </select>
+                    </div>
+
+                    <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+                    <div role="group" aria-label="Colors" class="toolbar-group">
+                        <label class="tb-color-label" title="Text color">
+                            <span class="tb-color-icon">A</span>
+                            <select id="tb-text-color" class="tb-select tb-select-compact" aria-label="Text color">
+                                <option value="">Default</option>
+                                <option value="tc-slate">Slate</option>
+                                <option value="tc-blue">Blue</option>
+                                <option value="tc-emerald">Green</option>
+                                <option value="tc-amber">Amber</option>
+                                <option value="tc-rose">Red</option>
+                                <option value="tc-violet">Purple</option>
+                            </select>
+                        </label>
+                        <label class="tb-color-label" title="Highlight color">
+                            <span class="tb-hl-icon">H</span>
+                            <select id="tb-highlight-color" class="tb-select tb-select-compact" aria-label="Highlight color">
+                                <option value="">No Highlight</option>
+                                <option value="hl-yellow">Yellow</option>
+                                <option value="hl-green">Green</option>
+                                <option value="hl-blue">Blue</option>
+                                <option value="hl-pink">Pink</option>
+                                <option value="hl-purple">Purple</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <span role="separator" aria-orientation="vertical" class="tb-sep"></span>
+
+                    <div role="group" aria-label="Alignment and lists" class="toolbar-group">
+                        <button type="button" class="tb-btn" data-cmd="justifyLeft" aria-label="Align left" title="Align Left">
+                            ⫷
+                        </button>
+                        <button type="button" class="tb-btn" data-cmd="justifyCenter" aria-label="Align center" title="Align Center">
+                            ⫶
+                        </button>
+                        <button type="button" class="tb-btn" data-cmd="justifyRight" aria-label="Align right" title="Align Right">
+                            ⫸
+                        </button>
+                        <button type="button" class="tb-btn" data-cmd="insertUnorderedList" aria-label="Bullet list" title="Bullet List">
+                            •≡
+                        </button>
+                        <button type="button" class="tb-btn" data-cmd="insertOrderedList" aria-label="Numbered list" title="Numbered List">
+                            1≡
+                        </button>
+                        <button type="button" class="tb-btn" data-cmd="removeFormat" aria-label="Clear formatting" title="Clear Formatting">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Blocks Container -->
+                <div id="blocks-container" class="blocks-container"></div>
+
+                <!-- Add Block Bar -->
+                <div class="add-block-bar">
+                    <span class="add-block-label">Add to note:</span>
+                    <button type="button" id="btn-add-text" class="btn-block-add">
+                      +Workspace
+                    </button>
+                    <button type="button" id="btn-add-code" class="btn-block-add">
+                        + Code space
+                    </button>
+                    <button type="button" id="btn-add-photo" class="btn-block-add">
+                        + Photo
+                    </button>
+                    <input type="file" id="photo-upload-input" accept="image/*" hidden>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Create / Edit Header (with Photo Upload) -->
+    <dialog id="header-dialog" aria-labelledby="header-dialog-title">
+        <form method="dialog" id="header-dialog-form" class="modal-form">
+            <h1 id="header-dialog-title">New Custom Header</h1>
+
+            <div class="form-field">
+                <label>Header Photo / Icon (optional)</label>
+                <div class="header-photo-picker">
+                    <div id="header-photo-preview-box" class="header-photo-preview-box">
+                        <span class="header-photo-placeholder">IMG</span>
+                    </div>
+                    <div class="header-photo-actions">
+                        <button type="button" id="btn-choose-header-photo" class="btn-ghost">Upload Photo</button>
+                        <button type="button" id="btn-remove-header-photo" class="btn-danger-outline" hidden>Remove</button>
+                        <input type="file" id="header-photo-input" accept="image/*" hidden>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="header-name-input">Header Name</label>
+                <input type="text" id="header-name-input" required maxlength="60" placeholder="e.g., C#, React, Docker" autofocus>
+            </div>
+            <div class="form-field">
+                <label for="header-desc-input">Short Description (optional)</label>
+                <input type="text" id="header-desc-input" maxlength="120" placeholder="e.g., Fundamentals, Hooks & APIs">
+            </div>
+            <div class="modal-actions">
+                <button type="submit" value="cancel" class="btn-ghost" formnovalidate>Cancel</button>
+                <button type="submit" value="save" class="btn-primary">Save Header</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Modal: Create Note -->
+    <dialog id="note-dialog" aria-labelledby="note-dialog-title">
+        <form method="dialog" id="note-dialog-form" class="modal-form">
+            <h1 id="note-dialog-title">New Note</h1>
+            <div class="form-field">
+                <label for="new-note-header-select">Header / Category</label>
+                <select id="new-note-header-select" required></select>
+            </div>
+            <div class="form-field">
+                <label for="new-note-title-input">Note Title</label>
+                <input type="text" id="new-note-title-input" required maxlength="100" placeholder="e.g., Async & Await" autofocus>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" value="cancel" class="btn-ghost" formnovalidate>Cancel</button>
+                <button type="submit" value="create" class="btn-primary">Create Note</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Modal: Delete Confirmation -->
+    <dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title">
+        <form method="dialog" class="modal-form">
+            <h1 id="confirm-dialog-title">Confirm Delete</h1>
+            <p id="confirm-dialog-message" class="modal-message"></p>
+            <div class="modal-actions">
+                <button type="submit" value="cancel" class="btn-ghost" autofocus>Cancel</button>
+                <button type="submit" value="confirm" class="btn-danger">Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Toast Live Region -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

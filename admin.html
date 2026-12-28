@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch { }
+  </script>
+  <meta name="theme-color" content="#0f172a">
+  <title>Admin Login — DevNotes</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="login-page-body">
+  <main class="login-card">
+    <div class="login-brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+      </span>
+      <div>
+        <h1>Haki Admin</h1>
+      </div>
+    </div>
+
+    <form id="admin-login-form" class="modal-form">
+      <div class="form-field">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" required placeholder="Enter name" autocomplete="username" autofocus>
+      </div>
+      <div class="form-field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" required placeholder="Enter password"
+          autocomplete="current-password">
+      </div>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <button type="submit" class="btn-primary login-submit-btn">Sign In as Admin</button>
+    </form>
+
+    <div class="login-footer">
+     <p class="login-hint">Default credentials: i am not a hero  </p>
+      <a href="./index.html" class="login-back-link">← Back to Read-Only Notes</a>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+    (function () {
+      try {
+        if (localStorage.getItem("devnotes-role") === "admin") {
+          window.location.replace("./index.html");
+          return;
+        }
+      } catch { }
+
+      const form = document.getElementById("admin-login-form");
+      const usernameInput = document.getElementById("login-username");
+      const passwordInput = document.getElementById("login-password");
+      const errorEl = document.getElementById("login-error");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        let expectedUser = "admin";
+        let expectedPass = "admin123";
+        try {
+          expectedUser = localStorage.getItem("devnotes-admin-user") || "emu";
+          expectedPass = localStorage.getItem("devnotes-admin-pass") || "iamnotahero";
+        } catch { }
+
+        if (usernameInput.value.trim() === expectedUser && passwordInput.value === expectedPass) {
+          try {
+            localStorage.setItem("devnotes-role", "admin");
+          } catch { }
+          window.location.replace("./index.html");
+        } else {
+          errorEl.textContent = "Invalid username or password.";
+          errorEl.hidden = false;
+          passwordInput.value = "";
+          passwordInput.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
