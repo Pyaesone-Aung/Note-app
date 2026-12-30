@@ -10,9 +10,10 @@ const state = {
   headers: [],
   notes: [],
   activeNoteId: null,
+  draftNote: null,
+  hasUnsavedChanges: false,
   openHeaderIds: new Set(),
   activeTextEditor: null,
-  saveTimer: null,
   editingHeaderId: null,
   editingHeaderPhoto: "",
   menuHeaderId: null,
@@ -93,6 +94,7 @@ const categoriesGrid = document.getElementById("categories-grid");
 const btnBackDashboard = document.getElementById("btn-back-dashboard");
 const editorHeaderBadge = document.getElementById("editor-header-badge");
 const saveStatus = document.getElementById("save-status");
+const btnSaveNote = document.getElementById("btn-save-note");
 const btnDeleteNote = document.getElementById("btn-delete-note");
 const noteTitleInput = document.getElementById("note-title-input");
 const blocksContainer = document.getElementById("blocks-container");
@@ -672,6 +674,8 @@ searchInput.addEventListener("input", handleSearch);
    ========================================================= */
 function showDashboard() {
   state.activeNoteId = null;
+  state.draftNote = null;
+  state.hasUnsavedChanges = false;
   state.activeTextEditor = null;
   dashboardView.hidden = false;
   editorView.hidden = true;
@@ -690,38 +694,58 @@ function openNote(noteId) {
   if (!note) return;
 
   state.activeNoteId = note.id;
+  state.draftNote = structuredClone(note);
+  state.hasUnsavedChanges = false;
   state.openHeaderIds.add(note.headerId);
   dashboardView.hidden = true;
   editorView.hidden = false;
 
   const header = state.headers.find((h) => h.id === note.headerId);
   editorHeaderBadge.textContent = header ? header.name : "Note";
-  noteTitleInput.value = note.title || "";
+  noteTitleInput.value = state.draftNote.title || "";
   noteTitleInput.readOnly = !isAdmin();
-  saveStatus.textContent = "Saved offline";
+  saveStatus.textContent = "Saved";
+  saveStatus.classList.remove("unsaved");
 
   renderSidebar();
-  renderBlocks(note);
+  renderBlocks(state.draftNote);
 }
 
 function getActiveNote() {
-  return state.notes.find((n) => n.id === state.activeNoteId) || null;
+  return state.draftNote;
 }
 
 function scheduleSave() {
-  if (!isAdmin()) return;
-  const note = getActiveNote();
-  if (!note) return;
-  saveStatus.textContent = "Saving...";
-  clearTimeout(state.saveTimer);
-  state.saveTimer = setTimeout(async () => {
-    const saved = await db.saveNote(note);
-    const idx = state.notes.findIndex((n) => n.id === saved.id);
-    if (idx !== -1) state.notes[idx] = saved;
-    saveStatus.textContent = "Saved offline";
-    renderSidebar();
-  }, 350);
+  if (!isAdmin() || !state.draftNote) return;
+  state.hasUnsavedChanges = true;
+  saveStatus.textContent = "Unsaved changes";
+  saveStatus.classList.add("unsaved");
 }
+
+async function saveCurrentNote() {
+  if (!isAdmin() || !state.draftNote) return;
+  saveStatus.textContent = "Saving...";
+  saveStatus.classList.remove("unsaved");
+  const saved = await db.saveNote(state.draftNote);
+  const idx = state.notes.findIndex((n) => n.id === saved.id);
+  if (idx !== -1) state.notes[idx] = saved;
+  state.draftNote = structuredClone(saved);
+  state.hasUnsavedChanges = false;
+  saveStatus.textContent = "Saved";
+  renderSidebar();
+  showToast("Note saved to IndexedDB");
+}
+
+btnSaveNote.addEventListener("click", saveCurrentNote);
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    if (isAdmin() && !editorView.hidden && state.draftNote) {
+      e.preventDefault();
+      saveCurrentNote();
+    }
+  }
+});
 
 noteTitleInput.addEventListener("input", () => {
   const note = getActiveNote();

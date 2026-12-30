@@ -561,6 +561,7 @@ body[data-role="user"] .header-more-btn,
 body[data-role="user"] .sidebar-footer,
 body[data-role="user"] .add-card,
 body[data-role="user"] #btn-delete-note,
+body[data-role="user"] #btn-save-note,
 body[data-role="user"] #save-status,
 body[data-role="user"] #style-toolbar,
 body[data-role="user"] .add-block-bar,
@@ -1126,6 +1127,11 @@ a.popover-menu-item {
     font-size: 13px;
     color: #22c55e;
     font-weight: 500;
+}
+
+.save-status.unsaved {
+    color: #f59e0b;
+    font-weight: 600;
 }
 
 .editor-title-wrap {
