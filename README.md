@@ -7,6 +7,9 @@ It provides two different roles: **Admin and User**.
 Admins have access to all features, including creating custom note categories, managing notes, adding rich-text content, code blocks and photos, managing offline storage, and importing/exporting JSON backups.
 
 Users can browse and learn from my programming course notes in read-only mode.
+If you would like to try all the features available in Admin mode, please contact me on Telegram: **@pyaesone_au**.
+
+To try DevNotes, visit: https://hakiapp-roan.vercel.app
 
 
 
