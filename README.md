@@ -8,9 +8,7 @@ Admins have access to all features, including creating custom note categories, m
 
 Users can browse and learn from my programming course notes in read-only mode.
 
-If you would like to try all the features available in Admin mode, please contact me on Telegram: **@pyaesone_au**.Also can find admin name and psw inside code. 
 
-To try DevNotes, visit: https://haki-dusky.vercel.app
 
 ## Features
 
